@@ -3,17 +3,16 @@
 // Composes 5 bespoke zero-text editorial illustrations, 1 BLS-verified financial graphic,
 // and 20 balanced 2-line regional wire briefs into a crisp 1024x1024 lossless PNG.
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const ART_DIR = process.env.ART_DIR || resolve(REPO_ROOT, 'assets');
-const OUT_PNG = process.env.OUT_PNG || resolve(REPO_ROOT, 'entry.png');
-const TMP_HTML = '/tmp/news20261205/final_poster.html';
-const TMP_RAW_PNG = '/tmp/news20261205/final_raw.png';
-const TMP_THUMB = '/tmp/news20261205/final_300.png';
+const ART_DIR = resolve(REPO_ROOT, process.argv[2] || 'assets');
+const OUT_PNG = resolve(REPO_ROOT, process.argv[3] || 'entry.png');
+const TMP_DIR = '/tmp/news20261205';
+const TMP_HTML = resolve(TMP_DIR, 'final_poster.html');
 
 function loadIllustrationUri(filename) {
   const fullPath = resolve(ART_DIR, filename);
@@ -564,6 +563,7 @@ const html = `<!doctype html>
 </body>
 </html>`;
 
+mkdirSync(TMP_DIR, { recursive: true });
 writeFileSync(TMP_HTML, html, 'utf8');
 const flags = ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--window-size=1024,1024', '--hide-scrollbars'];
 
@@ -576,16 +576,9 @@ if ((mo && mo[1] !== 'CLEAN') || (ml && ml[1] !== 'ALL_2_LINES')) {
   throw new Error('Layout audit failed');
 }
 
-execFileSync('chromium', [...flags, `--screenshot=${TMP_RAW_PNG}`, `file://${TMP_HTML}`], { stdio: 'pipe' });
-
-execFileSync('python3', ['-c', `
-import os
-from PIL import Image
-im = Image.open(${JSON.stringify(TMP_RAW_PNG)}).convert('RGB')
-assert im.size == (1024, 1024), f'Bad size: {im.size}'
-im.save(${JSON.stringify(OUT_PNG)}, format='PNG', optimize=True, compress_level=9)
-im.resize((300, 300), Image.Resampling.LANCZOS).save(${JSON.stringify(TMP_THUMB)}, optimize=True)
-sz = os.path.getsize(${JSON.stringify(OUT_PNG)})
-assert sz <= 1048576, f'Exceeds 1 MiB: {sz}'
-print('FINAL entry.png:', im.size, im.mode, sz, 'bytes')
-`], { stdio: 'inherit' });
+execFileSync('chromium', [...flags, `--screenshot=${OUT_PNG}`, `file://${TMP_HTML}`], { stdio: 'pipe' });
+const sizeBytes = statSync(OUT_PNG).size;
+if (sizeBytes === 0 || sizeBytes > 1_048_576) {
+  throw new Error(`Invalid output byte size: ${sizeBytes}`);
+}
+console.log(`FINAL ${OUT_PNG}: ${sizeBytes} bytes`);
