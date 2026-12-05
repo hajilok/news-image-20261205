@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Reproducible asymmetric front-page atlas broadsheet compositor for Saturday, 5 December 2026 (`news-image-20261205`).
 // Oxford Navy 46px date-first nameplate + asymmetric cover story (Kyiv & Kaniv Hydro Dam) + labeled Natural Earth 110m
-// world atlas (8 numbered hero pins including Tianwen-2 orbital Space arc + 18 collision-checked regional dots + 6 ocean
-// callouts) + 8 bespoke zero-text editorial illustrations + 18 zero-fuzz primary-sourced regional dispatches across all
-// 6 inhabited continents + Space and 12 global beats.
+// world atlas (8 numbered hero pins with off-landmass Pacific dark-space orbital inset for Tianwen-2 + 18 collision-checked
+// regional dots + 6 trajectory-cleared ocean callouts) + 8 full-bleed zero-text editorial illustrations + 18 zero-fuzz
+// primary-sourced regional dispatches across all 6 inhabited continents + Space and 12 global beats.
 
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -15,7 +15,7 @@ const ART_DIR = resolve(REPO_ROOT, process.argv[2] || 'assets');
 const GEOJSON_PATH = resolve(REPO_ROOT, process.argv[3] || 'assets/ne_110m_land.geojson');
 const OUT_PNG = resolve(REPO_ROOT, process.argv[4] || 'entry.png');
 const TMP_DIR = '/tmp/news20261205';
-const TMP_HTML = resolve(TMP_DIR, 'final_r4_poster.html');
+const TMP_HTML = resolve(TMP_DIR, 'final_r4_rev_poster.html');
 
 function loadIllustrationUri(filename) {
   const fullPath = resolve(ART_DIR, filename);
@@ -29,7 +29,7 @@ function loadIllustrationUri(filename) {
 const ART = {
   kyiv: loadIllustrationUri('art_r2_kyiv_kaniv.jpg'),
   gambia: loadIllustrationUri('art_r2_gambia.jpg'),
-  tianwen2: loadIllustrationUri('art_r4_tianwen2.jpg'),
+  tianwen2: loadIllustrationUri('art_r4_tianwen2_wide.jpg'),
   rekodiq: loadIllustrationUri('art_r2_rekodiq.jpg'),
   tunnel: loadIllustrationUri('art_r3_tunnel.jpg'),
   forthood: loadIllustrationUri('art_r2_forthood.jpg'),
@@ -46,11 +46,12 @@ const RC = {
   oceania: '#0F766E',
 };
 
-// 8 Large Numbered Hero Pins (#1-#8; #3 Space placed in orbital arc above East Asia/Pacific) + 18 Crisp Regional Dots
+// 8 Large Numbered Hero Pins (#1-#8; #3 Space sits inside an open-Pacific dark-space orbital inset off all landmasses!)
+// + 18 Crisp Regional Dots (ALL 26 markers guaranteed collision-free & visible!)
 const HERO_PINS = [
   { id: 1, lon: 31.4, lat: 49.8, color: RC.europe },
   { id: 2, lon: -16.6, lat: 13.5, color: RC.africa },
-  { id: 3, lon: 158.0, lat: 62.0, color: RC.asia, space: true },
+  { id: 3, lon: 168.0, lat: 34.0, color: RC.asia, space: true },
   { id: 4, lon: 62.0, lat: 29.1, color: RC.asia },
   { id: 5, lon: 120.2, lat: 27.3, color: RC.asia },
   { id: 6, lon: -97.8, lat: 31.1, color: RC.americas },
@@ -109,8 +110,9 @@ function buildAtlasSvg(W, H) {
     }
   }
 
+  // Space Pin #3 placed cleanly in open North Pacific dark-space orbital inset at (468, 56) — zero Chukotka overlap!
   const heroes = HERO_PINS.map((p) => {
-    const [ax, ay] = p.space ? [474, 24] : proj(p.lon, p.lat);
+    const [ax, ay] = p.space ? [468, 56] : proj(p.lon, p.lat);
     return { ...p, ax, ay, x: ax, y: ay, r: 8.4 };
   });
   for (let iter = 0; iter < 300; iter++) {
@@ -186,9 +188,15 @@ function buildAtlasSvg(W, H) {
     { id: 1, text: 'KYIV', x: 320, y: 15, color: RC.europe },
     { id: 2, text: 'GAMBIA', x: 204, y: 129, color: RC.africa },
     { id: 7, text: 'ABU DHABI', x: 318, y: 129, color: RC.mideast },
-    { id: 3, text: 'SPACE · TIANWEN-2', x: 404, y: 17, color: RC.asia },
-    { id: 8, text: 'AUS FIRE', x: 446, y: 96, color: RC.oceania },
+    { id: 3, text: 'SPACE · TIANWEN-2', x: 432, y: 15, color: RC.asia },
+    { id: 8, text: 'AUS FIRE', x: 446, y: 98, color: RC.oceania },
   ];
+
+  // Orbital trajectory curve: Beijing (CNSA) -> Pacific dark-space inset Pin #3 (strictly BELOW SPACE · TIANWEN-2 callout box!)
+  const [bjX, bjY] = proj(116.4, 40.0);
+  const sp = byId[3];
+  const ctrlX = (bjX + sp.x) / 2 + 4;
+  const ctrlY = Math.min(bjY, sp.y) - 6;
 
   const colIssues = [];
   const boxes = callouts.map((c) => {
@@ -204,18 +212,43 @@ function buildAtlasSvg(W, H) {
       const d = Math.hypot(m.x - cx, m.y - cy);
       if (d < m.r + 2.2) colIssues.push(`HIT:${b.text}->${m.id || m.name}(${d.toFixed(1)})`);
     }
+    // Check 50 points along Beijing -> Pin #3 quadratic Bezier orbital arc against EVERY callout box!
+    for (let k = 0; k <= 50; k++) {
+      const t = k / 50;
+      const mt = 1 - t;
+      const px = mt * mt * bjX + 2 * mt * t * ctrlX + t * t * sp.x;
+      const py = mt * mt * bjY + 2 * mt * t * ctrlY + t * t * sp.y;
+      if (px >= b.x1 - 3 && px <= b.x2 + 3 && py >= b.y1 - 3 && py <= b.y2 + 3) {
+        colIssues.push(`ARC_CROSSES:${b.text}(t=${t.toFixed(2)})`);
+        break;
+      }
+    }
   }
-  console.log('ATLAS minMarkerGap:', minMarkerGap.toFixed(2), 'px (26 markers) | CALLOUT_AUDIT:', colIssues.length ? colIssues.join(', ') : 'CLEAN');
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      if (!(a.x2 + 3 < b.x1 || b.x2 + 3 < a.x1 || a.y2 + 3 < b.y1 || b.y2 + 3 < a.y1)) {
+        colIssues.push(`BOX_OVERLAP:${a.text}<->${b.text}`);
+      }
+    }
+  }
+  console.log('ATLAS minMarkerGap:', minMarkerGap.toFixed(2), 'px (26 markers) | CALLOUT_AND_ARC_AUDIT:', colIssues.length ? colIssues.join(', ') : 'CLEAN');
   if (colIssues.length) {
-    throw new Error(`Atlas callout collision detected: ${colIssues.join(', ')}`);
+    throw new Error(`Atlas callout/arc collision detected: ${colIssues.join(', ')}`);
   }
 
-  const [bjX, bjY] = proj(116.4, 40.0);
-  const sp = byId[3];
-  const spaceArcSvg = `
-    <circle cx="${bjX.toFixed(1)}" cy="${bjY.toFixed(1)}" r="2.2" fill="${RC.asia}"/>
-    <path d="M${bjX.toFixed(1)},${bjY.toFixed(1)} Q${((bjX + sp.x) / 2 - 4).toFixed(1)},${(sp.y - 10).toFixed(1)} ${sp.x.toFixed(1)},${sp.y.toFixed(1)}" fill="none" stroke="${RC.asia}" stroke-width="1.35" stroke-dasharray="3,2"/>
-    <ellipse cx="${sp.x.toFixed(1)}" cy="${sp.y.toFixed(1)}" rx="13.5" ry="5.5" transform="rotate(-18 ${sp.x.toFixed(1)} ${sp.y.toFixed(1)})" fill="none" stroke="#0F172A" stroke-width="0.9" stroke-dasharray="2,2" opacity="0.7"/>
+  // Dark-space circular orbital inset in open North Pacific Ocean + clean Beijing->Space dashed trajectory
+  const spaceInsetSvg = `
+    <circle cx="${bjX.toFixed(1)}" cy="${bjY.toFixed(1)}" r="2.3" fill="${RC.asia}" stroke="#FFFFFF" stroke-width="0.7"/>
+    <path d="M${bjX.toFixed(1)},${bjY.toFixed(1)} Q${ctrlX.toFixed(1)},${ctrlY.toFixed(1)} ${sp.x.toFixed(1)},${sp.y.toFixed(1)}" fill="none" stroke="${RC.asia}" stroke-width="1.45" stroke-dasharray="3,2"/>
+    <g transform="translate(${sp.x.toFixed(1)},${sp.y.toFixed(1)})">
+      <circle r="17.5" fill="#0B172B" fill-opacity="0.92" stroke="#64748B" stroke-width="1.0"/>
+      <circle cx="-10" cy="-9" r="0.9" fill="#FDE68A"/>
+      <circle cx="11" cy="-8" r="1.0" fill="#FFFFFF"/>
+      <circle cx="-11" cy="8" r="0.8" fill="#93C5FD"/>
+      <circle cx="10" cy="9" r="0.9" fill="#FDE68A"/>
+      <ellipse rx="14.5" ry="6.0" transform="rotate(-22)" fill="none" stroke="#93C5FD" stroke-width="0.95" stroke-dasharray="2.5,2" opacity="0.85"/>
+    </g>
   `;
 
   const graticule = [];
@@ -234,7 +267,7 @@ function buildAtlasSvg(W, H) {
 
   const heroSvg = heroes.map((n) => `
     <g transform="translate(${n.x.toFixed(1)},${n.y.toFixed(1)})">
-      <circle r="${(n.r + 2.1).toFixed(1)}" fill="${n.color}" opacity="0.22"/>
+      ${n.space ? '' : `<circle r="${(n.r + 2.1).toFixed(1)}" fill="${n.color}" opacity="0.22"/>`}
       <circle r="${n.r.toFixed(1)}" fill="${n.color}" stroke="#FFFFFF" stroke-width="1.6"/>
       <text y="3.4" text-anchor="middle" fill="#FFFFFF" font-family="'Noto Sans', sans-serif" font-size="10.0" font-weight="900">${n.id}</text>
     </g>
@@ -244,8 +277,9 @@ function buildAtlasSvg(W, H) {
     const n = byId[b.id];
     const tx = Math.max(b.x1, Math.min(n.x, b.x2));
     const ty = Math.max(b.y1, Math.min(n.y, b.y2));
+    const endY = n.space ? n.y - 17.5 : n.y;
     return `
-      <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${n.x.toFixed(1)}" y2="${n.y.toFixed(1)}" stroke="${b.color}" stroke-width="1.3" stroke-dasharray="2.5,2"/>
+      <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${n.x.toFixed(1)}" y2="${endY.toFixed(1)}" stroke="${b.color}" stroke-width="1.3" stroke-dasharray="2.5,2"/>
       <rect x="${b.x1.toFixed(1)}" y="${b.y1.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h}" rx="2.5" fill="#FFFFFF" fill-opacity="0.97" stroke="${b.color}" stroke-width="1.25"/>
       <text x="${b.x.toFixed(1)}" y="${(b.y + 3.4).toFixed(1)}" text-anchor="middle" fill="#0B172B" font-family="'Noto Sans', sans-serif" font-size="8.7" font-weight="900" letter-spacing="0.15">${b.text}</text>
     `;
@@ -253,16 +287,16 @@ function buildAtlasSvg(W, H) {
 
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <linearGradient id="seaR4AP" x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id="seaR4Rev" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#C9DFF2"/>
         <stop offset="55%" stop-color="#DFECF8"/>
         <stop offset="100%" stop-color="#C9DFF2"/>
       </linearGradient>
     </defs>
-    <rect width="${W}" height="${H}" fill="url(#seaR4AP)"/>
+    <rect width="${W}" height="${H}" fill="url(#seaR4Rev)"/>
     ${graticule.join('')}
     <path d="${landParts.join(' ')}" fill="#E4DEC9" stroke="#788DA3" stroke-width="0.7" stroke-linejoin="round"/>
-    ${spaceArcSvg}
+    ${spaceInsetSvg}
     ${dotSvg}
     ${heroSvg}
     ${calloutSvg}
@@ -282,16 +316,16 @@ function buildAtlasSvg(W, H) {
 const mosaicHeroes = [
   {
     id: 3, color: RC.asia, kicker: 'SPACE · SCIENCE',
-    img: ART.tianwen2, pos: 'center center', containBg: '#061024',
+    img: ART.tianwen2, pos: 'center 40%',
     head: 'Tianwen-2 Samples Asteroid Kamo’oalewa',
-    deck: 'China becomes 3rd nation to sample an asteroid (03:59 UTC).',
+    deck: 'China is 3rd nation to sample an asteroid (03:59 UTC).',
     src: 'CNSA'
   },
   {
     id: 4, color: RC.asia, kicker: 'PAKISTAN · SECURITY',
     img: ART.rekodiq, pos: 'center 22%',
     head: 'Reko Diq Mine Siege Ends: 1,000+ Freed',
-    deck: 'Forces kill all 7 militants; 8 hostages dead incl. 3 foreigners.',
+    deck: 'All 7 militants killed; 8 hostages dead incl. 3 foreigners.',
     src: 'Al Jazeera'
   },
   {
@@ -304,22 +338,22 @@ const mosaicHeroes = [
   {
     id: 6, color: RC.americas, kicker: 'TEXAS, USA · LAW',
     img: ART.forthood, pos: 'center 16%',
-    head: 'Courts Reject Final Fort Hood Stays',
-    deck: '10th Cir. & SCOTUS clear 1st U.S. military execution since 1961.',
+    head: 'Courts Reject Fort Hood Execution Stays',
+    deck: 'Stays denied for Nidal Hasan firing squad (1st since ’61).',
     src: 'PBS'
   },
   {
     id: 7, color: RC.mideast, kicker: 'ABU DHABI · F1 POLE',
     img: ART.hadjar, pos: 'center 52%',
     head: 'Hadjar Takes Maiden F1 Pole at Finale',
-    deck: 'Red Bull’s Hadjar clocks 1:23.956 over Antonelli & Russell.',
+    deck: 'Red Bull’s Hadjar sets 1:23.956 over Antonelli & Russell.',
     src: 'Formula1'
   },
   {
     id: 8, color: RC.oceania, kicker: 'AUSTRALIA · CLIMATE',
     img: ART.ausfire, pos: 'center 22%',
     head: '41°C Heat Dome & 17,000-ha Island Fire',
-    deck: 'Sydney fire bans hit as blaze burns >10% of Flinders Island.',
+    deck: 'Sydney fire bans hit; blaze burns >10% of Flinders Island.',
     src: 'Guardian'
   },
 ];
@@ -329,7 +363,7 @@ const columns = [
     title: 'EUROPE & MIDDLE EAST (6)',
     grad: `linear-gradient(90deg, ${RC.europe} 0%, ${RC.europe} 50%, ${RC.mideast} 50%, ${RC.mideast} 100%)`,
     items: [
-      { color: RC.mideast, tag: 'DOHA', lead: 'UN slams Gaza war; MI6 cites 600K+ Russian dead', rest: 'as Lavrov & al-Sharaa clash.', src: 'UN · UK Gov' },
+      { color: RC.mideast, tag: 'DOHA', lead: 'UN slams Gaza war; MI6 cites 600K+ Russian dead;', rest: 'Lavrov rejects Ukraine NATO bid.', src: 'UN · UK Gov · MEE' },
       { color: RC.europe, tag: 'EUROPE', lead: 'U.S., E5, EU & NATO press Russia', rest: 'to set firm Ukraine peace-talk date.', src: 'EEAS · Reuters' },
       { color: RC.europe, tag: 'SWEDEN', lead: 'Nobel Week 2026 opens 125th year', rest: 'with 19 Stockholm light installations.', src: 'NobelPrize' },
       { color: RC.europe, tag: 'ENGLAND', lead: 'Chelsea beats 10-man Liverpool 3–0;', rest: 'Villa rallies from 3–0 down to draw 3–3.', src: 'Guardian' },
@@ -455,7 +489,7 @@ const html = `<!doctype html>
   }
   .cs-art {
     position: relative;
-    height: 184px;
+    height: 178px;
     width: 100%;
     overflow: hidden;
     border-bottom: 2px solid #0B172B;
@@ -487,9 +521,9 @@ const html = `<!doctype html>
     white-space: nowrap;
   }
   .cs-deck {
-    font-size: 12.2px;
+    font-size: 12.8px;
     font-weight: 500;
-    line-height: 1.24;
+    line-height: 1.23;
     color: #152236;
   }
   .src-nw {
@@ -544,7 +578,7 @@ const html = `<!doctype html>
   .gambia-strip {
     flex: 1;
     display: grid;
-    grid-template-columns: 152px 1fr;
+    grid-template-columns: 148px 1fr;
     background: #FFFFFF;
   }
   .gs-art {
@@ -559,20 +593,20 @@ const html = `<!doctype html>
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 2.5px;
+    gap: 2px;
   }
   .gs-h {
     font-family: 'Noto Serif', serif;
-    font-size: 17.2px;
+    font-size: 17.0px;
     font-weight: 900;
-    line-height: 1.09;
+    line-height: 1.08;
     color: #0B172B;
     letter-spacing: -0.25px;
   }
   .gs-deck {
-    font-size: 11.8px;
+    font-size: 12.3px;
     font-weight: 500;
-    line-height: 1.2;
+    line-height: 1.18;
     color: #152236;
   }
 
@@ -596,7 +630,7 @@ const html = `<!doctype html>
   .m-cell:nth-child(n+4) { border-bottom: none; }
   .m-art {
     position: relative;
-    height: 88px;
+    height: 84px;
     width: 100%;
     overflow: hidden;
     border-bottom: 1.5px solid #0B172B;
@@ -627,7 +661,7 @@ const html = `<!doctype html>
     white-space: nowrap;
   }
   .m-deck {
-    font-size: 11.4px;
+    font-size: 12.2px;
     font-weight: 500;
     line-height: 1.18;
     color: #152236;
@@ -681,14 +715,14 @@ const html = `<!doctype html>
   .w-item:last-child { border-bottom: none; }
   .w-text {
     font-family: 'Liberation Sans Narrow', 'Noto Sans', sans-serif;
-    font-size: 13.0px;
+    font-size: 12.6px;
     font-weight: 500;
     line-height: 1.2;
     color: #152236;
   }
   .w-tag {
     font-family: 'Noto Sans', sans-serif;
-    font-size: 10.2px;
+    font-size: 10.1px;
     font-weight: 900;
     letter-spacing: 0.25px;
     margin-right: 4px;
@@ -699,7 +733,7 @@ const html = `<!doctype html>
   }
   .w-src {
     font-family: 'Noto Sans', sans-serif;
-    font-size: 10.2px;
+    font-size: 10.1px;
     font-weight: 700;
     color: #334155;
     white-space: nowrap;
@@ -743,7 +777,7 @@ const html = `<!doctype html>
       <div class="cs-copy">
         <div class="kicker" style="color:${RC.europe}">UKRAINE · WAR &amp; ENERGY</div>
         <h1 class="cs-h">Russian Barrage Hits Kyiv &amp; Kaniv Dam</h1>
-        <p class="cs-deck">All 25 cruise missiles &amp; most of 123 drones downed; ballistic strikes kill 12+ nationwide &amp; trigger wide power cuts. <span class="src-nw">(Al Jazeera · Kyiv Ind.)</span></p>
+        <p class="cs-deck">All 25 cruise missiles &amp; most of 123 drones downed; ballistic strikes kill 12+ nationwide &amp; cut power. <span class="src-nw">(Al Jazeera · Kyiv Ind.)</span></p>
       </div>
     </article>
 
@@ -757,7 +791,7 @@ const html = `<!doctype html>
         <div class="gs-copy">
           <div class="kicker" style="color:${RC.africa}">THE GAMBIA · ELECTION</div>
           <h2 class="gs-h">Polls Close: 1.14M Vote<br>With Glass Marbles</h2>
-          <p class="gs-deck">Counting begins in Pres. Barrow’s 3rd-term race across 1,773 drum sites. <span class="src-nw">(Al Jazeera · AFP)</span></p>
+          <p class="gs-deck">Counting begins in Barrow’s 3rd-term race across 1,773 sites. <span class="src-nw">(Al Jazeera · AFP)</span></p>
         </div>
       </article>
     </div>
@@ -766,8 +800,8 @@ const html = `<!doctype html>
   <section class="mosaic-grid">
     ${mosaicHeroes.map((h) => `
       <article class="m-cell">
-        <div class="m-art" ${h.containBg ? `style="background:${h.containBg}"` : ''}>
-          <img src="${h.img}" style="${h.containBg ? 'object-fit:contain;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%)' : `object-position:${h.pos}`}" alt=""/>
+        <div class="m-art">
+          <img src="${h.img}" style="object-position:${h.pos}" alt=""/>
           <span class="num-badge-sm" style="background:${h.color}">${h.id}</span>
         </div>
         <div class="m-copy">
