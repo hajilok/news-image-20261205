@@ -2,9 +2,9 @@
 // Reproducible 34-story hybrid pictorial front-page compositor for Saturday, 5 December 2026 (`news-image-20261205`).
 // Complete 24-hour edition (00:00-23:59 UTC): Oxford Navy 42px date-first nameplate + 2 above-the-fold hero paintings
 // + 356x156 numbered (1-10) Natural Earth 110m World Story Atlas (34 markers across 6 continents + Space & explicit legend)
-// + 38px 7-anchor exact-minute 24H UTC chronology timeline + 18px archival Date Check milestone strip
+// + 42px 7-anchor exact-minute 24H UTC chronology timeline
 // + 8 additional bespoke zero-text gouache leads (10 numbered scenes spanning all 6 inhabited continents + Space)
-// + symmetrical 3x8 wide-column 12.1px non-condensed Noto Sans regional wire (24 dispatches = 34 verified stories).
+// + symmetrical 3x8 wide-column 13.0px non-condensed Noto Sans regional wire (24 dispatches = 34 verified stories).
 
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -69,7 +69,7 @@ const HERO_PINS = [
 const WIRE_DOTS = [
   // Europe (5)
   { id: 'znpp', lon: 35.5, lat: 46.8, color: RC.europe },
-  { id: 'france', lon: 27.5, lat: 59.4, color: RC.europe },
+  { id: 'france', lon: 2.3, lat: 48.9, color: RC.europe },
   { id: 'ukmi6', lon: -1.8, lat: 53.8, color: RC.europe },
   { id: 'leningrad', lon: 31.5, lat: 60.2, color: RC.europe },
   { id: 'chelsea', lon: -0.2, lat: 50.8, color: RC.europe },
@@ -295,7 +295,7 @@ const row2Leads = [
     num: 3, color: RC.africa, kicker: 'THE GAMBIA · ELECTION', src: 'APA · Standard',
     img: ART.gambia, pos: 'center 18%',
     head: 'Barrow Leads Partial<br>Marble-Ballot Tally',
-    deck: 'Dec 5 polls (08:00–17:00 UTC): Barrow leads Darboe in partial 53-seat tally; final pending.'
+    deck: 'Dec 5 polls: Barrow leads Darboe in partial tally across 53 districts; final pending.'
   },
   {
     num: 4, color: RC.asia, kicker: 'PAKISTAN · SECURITY', src: 'AP · Al Jazeera',
@@ -368,7 +368,7 @@ const wireCols = [
       { color: RC.americas, tag: 'USA · AI', text: 'Anthropic & OpenAI Dec 5 pledge speeds post-quantum crypto.', src: 'Guardian' },
       { color: RC.americas, tag: 'U.S. STORMS', text: 'Texas tornado (23:06 UTC) hits 10+ homes; Colorado snow shuts I-70.', src: 'CBS' },
       { color: RC.americas, tag: 'VENEZUELA', text: 'Mobs stone Machado convoy; press vans damaged.', src: 'AA' },
-      { color: RC.africa, tag: 'KENYA · BANK', text: 'Standard Chartered halts digital banking in Kenya & Asia.', src: 'Bank · MAS' },
+      { color: RC.africa, tag: 'KENYA · BANK', text: 'Standard Chartered halts digital banking in Kenya & Asia.', src: 'StanChart · MAS' },
       { color: RC.africa, tag: 'DR CONGO', text: 'US/EU bloc condemns South Kivu push on Uvira.', src: 'State' },
       { color: RC.africa, tag: 'SUDAN', text: 'RSF drone strikes Wad al-Mahi homes in Blue Nile.', src: 'Sudan Tr.' },
     ]
@@ -430,14 +430,14 @@ const html = `<!doctype html>
     border-bottom: 1.5px solid #081224; background: #FFFFFF; flex-shrink: 0;
   }
   .r1-card { display: flex; flex-direction: column; border-right: 1.5px solid #BFB59E; overflow: hidden; }
-  .r1-art { position: relative; height: 118px; width: 100%; overflow: hidden; border-bottom: 1.5px solid #081224; flex-shrink: 0; }
+  .r1-art { position: relative; height: 115px; width: 100%; overflow: hidden; border-bottom: 1.5px solid #081224; flex-shrink: 0; }
   .r1-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .r1-copy { flex: 1; padding: 4px 10px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .r1-copy { flex: 1; padding: 3.5px 9.5px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
   .kicker-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
   .kicker { font-size: 9.6px; font-weight: 900; letter-spacing: 0.5px; line-height: 1; text-transform: uppercase; }
   .k-src { font-size: 9.2px; font-weight: 700; color: #334155; white-space: nowrap; }
-  .r1-h { font-family: 'Noto Serif', serif; font-size: 18.6px; font-weight: 900; line-height: 1.05; color: #081224; letter-spacing: -0.35px; }
-  .r1-deck { font-size: 11.4px; font-weight: 500; line-height: 1.15; color: #152236; }
+  .r1-h { font-family: 'Noto Serif', serif; font-size: 18.4px; font-weight: 900; line-height: 1.05; color: #081224; letter-spacing: -0.35px; }
+  .r1-deck { font-size: 12.0px; font-weight: 500; line-height: 1.15; color: #152236; }
   .cat-bar { position: absolute; top: 0; left: 0; height: 3.5px; width: 100%; }
   .num-pin {
     position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; border-radius: 50%;
@@ -450,7 +450,7 @@ const html = `<!doctype html>
   .atlas-hdr {
     height: 20px; background: #081224; color: #FDE68A; padding: 0 9px;
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 9.2px; font-weight: 900; letter-spacing: 0.55px; flex-shrink: 0;
+    font-size: 9.8px; font-weight: 900; letter-spacing: 0.45px; flex-shrink: 0;
   }
   .atlas-map { height: 156px; width: 356px; overflow: hidden; flex-shrink: 0; }
   .atlas-map svg { display: block; width: 100%; height: 100%; }
@@ -463,14 +463,13 @@ const html = `<!doctype html>
   .leg-it { display: inline-flex; align-items: center; gap: 3.5px; white-space: nowrap; }
   .leg-dot { width: 7.5px; height: 7.5px; border-radius: 50%; display: inline-block; }
 
-  .utc-wrap { height: 56px; display: flex; flex-direction: column; flex-shrink: 0; border-bottom: 2px solid #081224; }
   .utc-bar {
-    height: 38px; background: #081224; padding: 0 10px;
-    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    height: 42px; background: #081224; border-bottom: 2px solid #C81E1E;
+    padding: 0 10px; display: flex; align-items: center; gap: 8px; flex-shrink: 0;
   }
   .utc-badge {
-    background: #C81E1E; color: #FFFFFF; font-size: 9.2px; font-weight: 900;
-    letter-spacing: 0.55px; padding: 3.5px 6.5px; line-height: 1.05; text-align: center;
+    background: #C81E1E; color: #FFFFFF; font-size: 9.4px; font-weight: 900;
+    letter-spacing: 0.55px; padding: 4px 7px; line-height: 1.05; text-align: center;
     flex-shrink: 0; border-radius: 2px;
   }
   .utc-track {
@@ -484,35 +483,25 @@ const html = `<!doctype html>
   .utc-node { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
   .utc-top { display: flex; align-items: center; gap: 4px; background: #081224; padding: 0 4px; }
   .utc-dot { width: 8.5px; height: 8.5px; border-radius: 50%; border: 1.5px solid #FFFFFF; flex-shrink: 0; }
-  .utc-time { font-family: 'Noto Mono', monospace; font-size: 12.8px; font-weight: 900; color: #FEF08A; line-height: 1.05; }
-  .utc-lbl { font-size: 9.9px; font-weight: 800; color: #FFFFFF; line-height: 1.1; white-space: nowrap; margin-top: 1px; }
-
-  .date-check {
-    height: 18px; background: #132645; border-top: 1px solid rgba(253, 230, 138, 0.35);
-    padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
-    font-size: 8.9px; font-weight: 800; color: #E2E8F0; letter-spacing: 0.25px; flex-shrink: 0;
-  }
-  .dc-tag {
-    background: #FDE68A; color: #081224; font-weight: 900; padding: 0.5px 5px;
-    border-radius: 2px; margin-right: 6px; font-size: 8.4px; letter-spacing: 0.5px;
-  }
+  .utc-time { font-family: 'Noto Mono', monospace; font-size: 13.0px; font-weight: 900; color: #FEF08A; line-height: 1.05; }
+  .utc-lbl { font-size: 10.0px; font-weight: 800; color: #FFFFFF; line-height: 1.1; white-space: nowrap; margin-top: 1.5px; }
 
   .row4 {
-    height: 172px; display: grid; grid-template-columns: repeat(4, 1fr);
+    height: 180px; display: grid; grid-template-columns: repeat(4, 1fr);
     border-bottom: 1.5px solid #BFB59E; background: #FFFFFF; flex-shrink: 0;
   }
   .row4.last-row4 { border-bottom: 2px solid #081224; }
   .c4 { display: flex; flex-direction: column; border-right: 1px solid #C8BFA8; overflow: hidden; }
   .c4:last-child { border-right: none; }
-  .c4-art { position: relative; height: 84px; width: 100%; overflow: hidden; border-bottom: 1.5px solid #081224; flex-shrink: 0; }
+  .c4-art { position: relative; height: 91px; width: 100%; overflow: hidden; border-bottom: 1.5px solid #081224; flex-shrink: 0; }
   .c4-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .c4-copy { flex: 1; padding: 3px 8px; display: flex; flex-direction: column; justify-content: center; gap: 1.5px; }
   .c4-kicker { font-size: 9.2px; font-weight: 900; letter-spacing: 0.35px; line-height: 1; }
-  .c4-h { font-family: 'Noto Serif', serif; font-size: 15.2px; font-weight: 900; line-height: 1.06; color: #081224; letter-spacing: -0.3px; }
-  .c4-deck { font-size: 11.1px; font-weight: 500; line-height: 1.13; color: #152236; }
+  .c4-h { font-family: 'Noto Serif', serif; font-size: 15.2px; font-weight: 900; line-height: 1.05; color: #081224; letter-spacing: -0.3px; }
+  .c4-deck { font-size: 11.8px; font-weight: 500; line-height: 1.13; color: #152236; }
 
   .wire-grid {
-    height: 334px; display: grid; grid-template-columns: repeat(3, 1fr);
+    height: 332px; display: grid; grid-template-columns: repeat(3, 1fr);
     background: #F7F3E9; flex-shrink: 0;
   }
   .wire-col { display: flex; flex-direction: column; border-right: 1px solid #BFB59E; overflow: hidden; }
@@ -523,14 +512,14 @@ const html = `<!doctype html>
   }
   .wire-list { flex: 1; display: grid; grid-template-rows: repeat(8, 1fr); }
   .w-item {
-    padding: 1px 8.5px; border-bottom: 1px solid #DFD7C4; border-left: 4px solid transparent;
+    padding: 1px 8px; border-bottom: 1px solid #DFD7C4; border-left: 4px solid transparent;
     display: flex; align-items: center; overflow: hidden; background: #FFFFFF;
   }
   .w-item:nth-child(even) { background: #FAF7EF; }
   .w-item:last-child { border-bottom: none; }
-  .w-text { font-family: 'Noto Sans', sans-serif; font-size: 12.1px; font-weight: 500; line-height: 1.17; color: #081224; }
-  .w-pre { font-size: 10.6px; font-weight: 900; letter-spacing: 0.14px; margin-right: 3.5px; }
-  .w-src { font-size: 9.6px; font-weight: 700; color: #334155; white-space: nowrap; }
+  .w-text { font-family: 'Noto Sans', sans-serif; font-size: 13.0px; font-weight: 500; line-height: 1.14; color: #081224; }
+  .w-pre { font-size: 11.2px; font-weight: 900; letter-spacing: 0.12px; margin-right: 3.5px; }
+  .w-src { font-size: 9.9px; font-weight: 700; color: #334155; white-space: nowrap; }
 
   .footer {
     height: 20px; background: #081224; color: #E2E8F0; padding: 0 13px;
@@ -573,7 +562,7 @@ const html = `<!doctype html>
       </article>
     `).join('')}
     <div class="atlas-panel">
-      <div class="atlas-hdr"><span>WORLD STORY ATLAS</span><span style="color:#CBD5E1">①–⑩ LEADS · • 24 WIRE</span></div>
+      <div class="atlas-hdr"><span>WORLD STORY ATLAS</span><span style="color:#F8FAFC">1–10 LEADS · 24 WIRE</span></div>
       <div class="atlas-map">${mapSvg}</div>
       <div class="atlas-leg">
         <div class="leg-row">
@@ -592,21 +581,15 @@ const html = `<!doctype html>
     </div>
   </section>
 
-  <section class="utc-wrap">
-    <div class="utc-bar">
-      <div class="utc-badge">24H UTC<br>5 DEC</div>
-      <div class="utc-track">
-        ${timelineEvents.map((ev) => `
-          <div class="utc-node">
-            <div class="utc-top"><span class="utc-dot" style="background:${ev.color}"></span><span class="utc-time">${ev.time}</span></div>
-            <div class="utc-lbl">${ev.label}</div>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-    <div class="date-check">
-      <span><span class="dc-tag">DATE CHECK</span>EVERY EVENT ANCHORED TO SAT 5 DEC 2026 MILESTONES · MULTI-DAY STORIES DATED TO 5 DEC BREAKING TURNS</span>
-      <span style="color:#FDE68A">WORLD SOIL DAY · DEC 5</span>
+  <section class="utc-bar">
+    <div class="utc-badge">24H UTC<br>5 DEC</div>
+    <div class="utc-track">
+      ${timelineEvents.map((ev) => `
+        <div class="utc-node">
+          <div class="utc-top"><span class="utc-dot" style="background:${ev.color}"></span><span class="utc-time">${ev.time}</span></div>
+          <div class="utc-lbl">${ev.label}</div>
+        </div>
+      `).join('')}
     </div>
   </section>
 
@@ -673,9 +656,12 @@ const html = `<!doctype html>
 <script>
 (() => {
   const issues = [];
-  for (const el of document.querySelectorAll('.r1-card, .r1-copy, .c4, .c4-copy, .w-item, .utc-node, .date-check, .masthead, .footer')) {
+  for (const el of document.querySelectorAll('.r1-card, .r1-copy, .c4, .c4-copy, .w-item, .utc-node, .masthead, .footer')) {
     if (el.scrollWidth > el.clientWidth + 1) issues.push('W:' + el.innerText.replace(/\\s+/g,' ').slice(0,38) + '(' + el.scrollWidth + '>' + el.clientWidth + ')');
     if (el.scrollHeight > el.clientHeight + 1) issues.push('H:' + el.innerText.replace(/\\s+/g,' ').slice(0,38) + '(' + el.scrollHeight + '>' + el.clientHeight + ')');
+  }
+  for (const wt of document.querySelectorAll('.w-text')) {
+    if (wt.getBoundingClientRect().height > 34) issues.push('3LINE:' + wt.innerText.replace(/\\s+/g,' ').slice(0,36) + '(' + wt.getBoundingClientRect().height.toFixed(1) + ')');
   }
   const fRect = document.querySelector('.footer').getBoundingClientRect();
   if (Math.round(fRect.bottom) > 1024) issues.push('FOOTER_CLIP:' + fRect.bottom.toFixed(1));
